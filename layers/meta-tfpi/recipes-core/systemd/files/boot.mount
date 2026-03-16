@@ -1,0 +1,14 @@
+[Unit]
+Description=Mount Boot Partition
+DefaultDependencies=no
+Conflicts=umount.target
+Before=local-fs.target umount.target rauc.service
+
+[Mount]
+What=/dev/mmcblk0p1
+Where=/boot
+Type=vfat
+Options=defaults
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 19,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "host-wsl",
+      "displayName": "WSL Native (x86_64)",
+      "description": "Builds using the host compiler",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/host"
+    },
+    {
+      "name": "target-rpi",
+      "displayName": "TFPI Target (aarch64)",
+      "description": "Pure CMake Cross-Compilation",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/target",
+      "toolchainFile": "${sourceDir}/rpi-toolchain.cmake"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-host",
+      "configurePreset": "host-wsl"
+    },
+    {
+      "name": "build-target",
+      "configurePreset": "target-rpi"
+    }
+  ]
+}

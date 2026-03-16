@@ -1,0 +1,22 @@
+# exclude the entire build folder
+build/
+
+# exclude downloads and caches
+downloads/
+sstate-cache/
+
+# certificates, keys, pems...
+*.pem
+*ed25519
+*ed25519.pub
+*authorized_keys
+
+# example cmake project
+opencv-test-app/build
+
+# editor files
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store

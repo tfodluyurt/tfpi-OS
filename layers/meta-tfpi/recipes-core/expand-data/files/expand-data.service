@@ -1,0 +1,14 @@
+[Unit]
+Description=Expand /data partition on first boot
+# run after the /data partition is mounted!
+After=data.mount
+Requires=data.mount
+ConditionPathExists=!/data/.resized
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/expand-data.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

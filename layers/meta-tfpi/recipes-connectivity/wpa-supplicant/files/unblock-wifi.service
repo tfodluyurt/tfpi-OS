@@ -1,0 +1,14 @@
+[Unit]
+Description=Unblock Wi-Fi Radio
+DefaultDependencies=no
+
+Requires=dev-rfkill.device
+After=dev-rfkill.device
+Before=wpa_supplicant@wlan0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/rfkill unblock wifi
+
+[Install]
+WantedBy=multi-user.target

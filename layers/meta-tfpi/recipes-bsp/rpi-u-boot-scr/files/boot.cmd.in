@@ -1,0 +1,48 @@
+# A/B partition switching parameters are not declared out of the box
+# we register them with saveenv command in the first boot
+if test -z "${BOOT_ORDER}"; then
+    echo "First boot detected! Initializing RAUC environment..."
+    setenv BOOT_ORDER "A B"
+    setenv BOOT_A_LEFT 3
+    setenv BOOT_B_LEFT 3
+    saveenv
+fi
+
+# There are different UART comm ports and the bootloader from GPU chooses which one to use better than me
+fdt addr ${fdt_addr}
+fdt get value original_bootargs /chosen bootargs
+
+# Loop through BOOT_ORDER
+for slot in ${BOOT_ORDER}; do
+    if test "x${slot}" = "xA"; then
+        if test ${BOOT_A_LEFT} -gt 0; then
+            echo "Attempting to boot Slot A..."
+            setexpr BOOT_A_LEFT ${BOOT_A_LEFT} - 1
+            setenv rootpart 2
+            setenv rauc_slot A
+            saveenv # Save the decremented counter
+
+            # Set the final args ONCE and boot immediately
+            setenv bootargs "${original_bootargs} root=/dev/mmcblk0p${rootpart} rauc.slot=${rauc_slot}"
+            ext4load mmc 0:${rootpart} ${kernel_addr_r} /boot/Image
+            booti ${kernel_addr_r} - ${fdt_addr}
+        fi
+    fi
+    if test "x${slot}" = "xB"; then
+        if test ${BOOT_B_LEFT} -gt 0; then
+            echo "Attempting to boot Slot B..."
+            setexpr BOOT_B_LEFT ${BOOT_B_LEFT} - 1
+            setenv rootpart 3
+            setenv rauc_slot B
+            saveenv # Save the decremented counter
+
+            # Set the final args ONCE and boot immediately
+            setenv bootargs "${original_bootargs} root=/dev/mmcblk0p${rootpart} rauc.slot=${rauc_slot}"
+            ext4load mmc 0:${rootpart} ${kernel_addr_r} /boot/Image
+            booti ${kernel_addr_r} - ${fdt_addr}
+        fi
+    fi
+done
+
+echo "CRITICAL ERROR: No valid slots left to boot!"
+reset
